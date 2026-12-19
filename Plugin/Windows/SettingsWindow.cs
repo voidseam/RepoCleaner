@@ -5,73 +5,60 @@ using Dalamud.Interface.Windowing;
 
 namespace RepoCleaner.Windows;
 
-// Ajustes: solo el tema de colores.
+// Ajustes: el tema de colores, en una lista angosta para que quepa en pantallas pequeñas.
 public sealed class SettingsWindow : Window
 {
-    private readonly Configuration config;
+    private readonly Configuration configuration;
     private readonly Action save;
     private (int Colors, int Vars) themePushed;
 
-    public SettingsWindow(Configuration config, Action save) : base("Repository Manager settings###RepoCleanerSettings")
+    public SettingsWindow(Configuration configuration, Action save) : base("Settings###RepoCleanerThemes")
     {
-        this.config = config;
+        this.configuration = configuration;
         this.save = save;
-        Size = new Vector2(590, 300);
+        Size = new Vector2(270, 370);
         SizeCondition = ImGuiCond.FirstUseEver;
-        SizeConstraints = new WindowSizeConstraints { MinimumSize = new Vector2(230, 200), MaximumSize = new Vector2(1100, 900) };
+        SizeConstraints = new WindowSizeConstraints { MinimumSize = new Vector2(230, 160), MaximumSize = new Vector2(500, 600) };
     }
 
     public override void PreDraw() => themePushed = Theme.Push();
     public override void PostDraw() => Theme.Pop(themePushed);
-    public override void Draw() => DrawThemes();
 
-
-    private void DrawThemes()
+    public override void Draw()
     {
         Theme.Heading("Color theme");
-        var scale = ImGuiHelpers.GlobalScale;
-        var cardSize = new Vector2(170 * scale, 58 * scale);
-        var perRow = Math.Max(1, (int)((ImGui.GetContentRegionAvail().X + ImGui.GetStyle().ItemSpacing.X) / (cardSize.X + ImGui.GetStyle().ItemSpacing.X)));
-        for (var i = 0; i < ThemePresets.All.Count; i++)
+        foreach (var palette in ThemePresets.All)
         {
-            if (i % perRow != 0) ImGui.SameLine();
-            if (ThemeCard(ThemePresets.All[i], cardSize))
-            {
-                Theme.Current = ThemePresets.All[i];
-                config.ThemeName = Theme.Current.Name;
-                save();
-            }
+            if (!ThemeRow(palette) || Theme.Current == palette) continue;
+            Theme.Current = palette;
+            configuration.ThemeName = palette.Name;
+            save();
         }
     }
 
-    // Tarjeta de un tema: su fondo, su nombre y tres muestras de color; la elegida lleva borde de acento.
-    private static bool ThemeCard(ThemePalette palette, Vector2 size)
+    // Una fila por tema, con sus propios colores: nombre a la izquierda y muestras a la derecha.
+    private static bool ThemeRow(ThemePalette palette)
     {
-        var selected = Theme.Current == palette;
-        var min = ImGui.GetCursorScreenPos();
-        var clicked = ImGui.InvisibleButton($"##theme{palette.Name}", size);
-        var hovered = ImGui.IsItemHovered();
-        var max = min + size;
-        var draw = ImGui.GetWindowDrawList();
         var scale = ImGuiHelpers.GlobalScale;
-        var rounding = 6 * scale;
+        var size = new Vector2(Math.Max(1, ImGui.GetContentRegionAvail().X), 28 * scale);
+        var min = ImGui.GetCursorScreenPos();
+        var max = min + size;
+        var clicked = ImGui.InvisibleButton($"##theme{palette.Name}", size);
+        var selected = Theme.Current == palette;
+        var draw = ImGui.GetWindowDrawList();
 
-        draw.AddRectFilled(min, max, ImGui.GetColorU32(hovered ? palette.PanelHover : palette.Background), rounding);
-        draw.AddRect(min, max, ImGui.GetColorU32(selected ? palette.Accent : palette.Border), rounding, ImDrawFlags.None,
-            (selected ? 2.5f : 1f) * scale);
-        draw.AddText(min + new Vector2(10, 8) * scale, ImGui.GetColorU32(palette.Text), palette.Name);
+        draw.AddRectFilled(min, max, ImGui.GetColorU32(ImGui.IsItemHovered() ? palette.PanelHover : palette.Background), 5 * scale);
+        draw.AddRect(min, max, ImGui.GetColorU32(selected ? palette.Accent : palette.Border), 5 * scale, ImDrawFlags.None, (selected ? 2.5f : 1f) * scale);
+        draw.AddText(new Vector2(min.X + 10 * scale, min.Y + (size.Y - ImGui.GetTextLineHeight()) / 2), ImGui.GetColorU32(palette.Text), palette.Name);
 
-        // Muestras: acento, acento claro y panel.
-        var dot = 14 * scale;
-        var y = max.Y - dot - 9 * scale;
-        var x = min.X + 10 * scale;
-        foreach (var color in new[] { palette.Accent, palette.AccentLight, palette.PanelActive, palette.Text })
+        var dot = 12 * scale;
+        var x = max.X - 3 * (dot + 5 * scale) - 5 * scale;
+        var y = min.Y + (size.Y - dot) / 2;
+        foreach (var color in new[] { palette.Accent, palette.AccentLight, palette.PanelActive })
         {
             draw.AddRectFilled(new Vector2(x, y), new Vector2(x + dot, y + dot), ImGui.GetColorU32(color), 3 * scale);
             x += dot + 5 * scale;
         }
-        if (selected)
-            draw.AddText(new Vector2(max.X - ImGui.CalcTextSize("In use").X - 10 * scale, y), ImGui.GetColorU32(palette.AccentLight), "In use");
         return clicked;
     }
 }
