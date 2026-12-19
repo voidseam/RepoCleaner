@@ -1,0 +1,6 @@
+<Solution>
+  <Project Path="Plugin/RepoCleaner.csproj">
+    <Platform Project="x64" />
+  </Project>
+  <Project Path="Plugin.Tests/RepoCleaner.Tests.csproj" />
+</Solution>
