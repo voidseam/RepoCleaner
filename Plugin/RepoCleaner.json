@@ -1,11 +1,11 @@
 {
-  "Author": "Ulasp-bit",
+  "Author": "voidseam",
   "Name": "Repository Manager",
   "InternalName": "RepoCleaner",
   "Punchline": "Clean up the plugin repositories you no longer use.",
   "Description": "Shows which custom plugin repositories none of your installed plugins came from, and removes the ones you pick. Everything you remove is kept in a list, so you can find it or restore it later.",
   "ApplicableVersion": "any",
-  "RepoUrl": "https://github.com/Ulasp-bit/RepoCleaner",
+  "RepoUrl": "https://github.com/voidseam/RepoCleaner",
   "Tags": [ "repository", "repo", "cleanup", "utility" ],
   "DalamudApiLevel": 15,
   "LoadRequiredState": 0,

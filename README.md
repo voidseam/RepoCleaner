@@ -7,7 +7,7 @@ are missing their repository.
 ## Install
 
 1. In game: `/xlsettings` → Experimental → Custom Plugin Repositories → add
-   `https://raw.githubusercontent.com/Ulasp-bit/ulaslab/main/repo.json` → Save.
+   `https://raw.githubusercontent.com/voidseam/ulaslab/main/repo.json` → Save.
 2. `/xlplugins` → search for Repository Manager → Install. Open it with `/repomanager`.
 
 License: GPL-3.0.
