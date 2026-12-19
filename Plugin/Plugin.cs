@@ -23,7 +23,8 @@ public sealed class Plugin : IDalamudPlugin
 
     public Plugin()
     {
-        var config = PluginInterface.GetPluginConfig() as Configuration ?? new Configuration();
+        var config = PluginInterface.GetPluginConfig() as Configuration
+            ?? new Configuration { ThemeName = SharedTheme.Find(PluginInterface.ConfigFile.DirectoryName) };
         void Save() => PluginInterface.SavePluginConfig(config);
         Theme.Current = ThemePresets.Get(config.ThemeName);
 
